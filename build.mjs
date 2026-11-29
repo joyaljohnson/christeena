@@ -5,6 +5,15 @@ import { createHash } from "node:crypto";
 const ROOT = new URL(".", import.meta.url).pathname;
 const DIST = ROOT + "dist/";
 const c = JSON.parse(readFileSync(ROOT + "content.json", "utf8"));
+// Settings changed from the /admin page (writing speed, auto-scroll).
+const settings = (() => {
+  const raw = existsSync(ROOT + "settings.json") ? JSON.parse(readFileSync(ROOT + "settings.json", "utf8")) : {};
+  const speed = Number(raw.writingSpeed);
+  return {
+    writingSpeed: Number.isFinite(speed) ? Math.min(3, Math.max(0.4, speed)) : 1,
+    autoScroll: raw.autoScroll !== false,
+  };
+})();
 const TZ = c.site.timezone;
 
 // ---------- helpers ----------
@@ -279,7 +288,7 @@ function page(v) {
   const s = c.site;
   const og = new URL(s.ogImage, s.url).href;
   return `<!doctype html>
-<html lang="en">
+<html lang="en" data-writing-speed="${settings.writingSpeed}" data-auto-scroll="${settings.autoScroll}">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -327,6 +336,8 @@ mkdirSync(DIST + "ics", { recursive: true });
 cpSync(ROOT + "assets", DIST + "assets", { recursive: true });
 cpSync(ROOT + "src/style.css", DIST + "style.css");
 cpSync(ROOT + "src/main.js", DIST + "main.js");
+mkdirSync(DIST + "admin", { recursive: true });
+writeFileSync(DIST + "admin/index.html", readFileSync(ROOT + "src/admin.html", "utf8").replaceAll("__REPO__", c.site.repo).replaceAll("__SITE__", c.site.url));
 if (existsSync(ROOT + "src/robots.txt")) cpSync(ROOT + "src/robots.txt", DIST + "robots.txt");
 writeFileSync(DIST + ".nojekyll", "");
 for (const sec of c.sections.filter((x) => x.type === "events")) writeFileSync(DIST + `ics/${sec.id}.ics`, ics(sec));

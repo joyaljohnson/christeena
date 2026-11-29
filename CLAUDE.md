@@ -4,7 +4,8 @@ One static invitation page, the same for every guest. Live at https://joyaljohns
 
 ## Rules
 - **This project stands alone.** Never look at, reuse or copy anything from other wedding projects (including Akeena's).
-- **No logins, PINs, personal notes, database or admin.** Keep it a single static page.
+- **No logins, PINs, personal notes or database for guests.** The invitation stays a single static page.
+- **Backend page (`/admin/`, from `src/admin.html`):** it controls `settings.json` (`writingSpeed`, where 1 = normal and 2 = twice as fast, clamped to 0.4–3; and `autoScroll`). It signs in with a GitHub fine-grained token (this repo only, Contents: Read and write), which is kept only in the browser. Saving commits `settings.json` through the GitHub API, and the normal deploy publishes it. Never put a username or password in the repo or the page; a client-side password check would be readable by anyone. The build writes the settings onto `<html data-writing-speed data-auto-scroll>`, and `src/main.js` reads them there.
 - **Build, commit or push only when the user says so.** After every push, confirm the GitHub Actions run succeeded and that the live page loads. Don't assume it worked.
 - **All wording lives in `content.json`.** That includes names, events, times, venues, Maps links, sections and their order. Don't hard-code content in `build.mjs`, `src/` or HTML.
 - **Mobile-first at 360 / 390 / 430px wide.**

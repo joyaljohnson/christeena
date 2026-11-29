@@ -200,7 +200,9 @@
   const STROKE = ".page svg.icon, .page svg.heart-cross, .page .emblem__names, .page .scroll-cue svg";
   const FADE = ".page .btn, .page .part__link, .page .countdown__label";
 
-  const LETTER_MS = 40, SCRIPT_LETTER_MS = 85, WORD_GAP_MS = 90, LINE_GAP_MS = 260;
+  // writingSpeed comes from settings.json (set on the /admin page): 1 = normal, 2 = twice as fast
+  const SPEED = Math.min(3, Math.max(0.4, parseFloat(root.dataset.writingSpeed) || 1));
+  const LETTER_MS = 40 / SPEED, SCRIPT_LETTER_MS = 85 / SPEED, WORD_GAP_MS = 90 / SPEED, LINE_GAP_MS = 260 / SPEED;
 
   // Wrap every letter in a span with its own start time (screen readers get one plain copy).
   function splitLetters(el) {
@@ -256,10 +258,10 @@
   // How long to wait after starting an item before the next one starts.
   function holdAfter(el) {
     if (el.classList.contains("type")) return el._dur + LINE_GAP_MS;
-    if (el.classList.contains("floral")) return 300;
-    if (el.classList.contains("draw")) return 900;
-    if (el.classList.contains("draw-svg")) return 600;
-    return 300; // cards fading up, buttons and links
+    if (el.classList.contains("floral")) return 300 / SPEED;
+    if (el.classList.contains("draw")) return 900 / SPEED;
+    if (el.classList.contains("draw-svg")) return 600 / SPEED;
+    return 300 / SPEED; // cards fading up, buttons and links
   }
   const start = (el) => el.classList.add(el.classList.contains("reveal") ? "is-in" : "is-on");
   const showNow = (el) => el.classList.add("is-in", "is-on", "is-now");
@@ -275,7 +277,8 @@
   // ---- auto-scroll: the page follows the line being written ----
   // It only ever moves down, gently. As soon as the reader scrolls by themselves it stops
   // for the rest of the visit, and sections then start as they are scrolled into view.
-  let autoScroll = motion;
+  // can be switched off from the /admin page (settings.json)
+  let autoScroll = motion && root.dataset.autoScroll !== "false";
   // One continuous glide: new lines only move the target further down, so the motion
   // never restarts from a standstill.
   let scrollTarget = 0, gliding = false;
