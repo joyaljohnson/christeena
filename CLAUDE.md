@@ -38,6 +38,5 @@ One static invitation page, the same for every guest. Live at https://joyaljohns
 - `tools/` — art processing and OG image scripts
 
 ## Placeholders still to replace
-- `assets/music.mp3` (currently silent)
 - dress code text (in `content.json`)
 - photos link `url` (in `content.json`)
