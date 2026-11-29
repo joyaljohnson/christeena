@@ -104,9 +104,8 @@
     ] }
   ],
 
-  "footer": {
+  "emblem": {
     "brideShort": "Christeena",
-    "groomShort": "Samuel",
-    "line": "With love and prayers"
+    "groomShort": "Samuel"
   }
 }

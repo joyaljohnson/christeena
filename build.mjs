@@ -108,6 +108,21 @@ const person = (p) => `
         <p class="person__house caps">${esc(p.house)}, ${esc(p.place)}</p>
       </div>`;
 
+// Rings-and-heart emblem with the names curved above and below. It sits at the top of the
+// letter, so it is the first thing seen when the flap lifts.
+function emblem() {
+  const f = c.emblem;
+  return `
+      <div class="emblem" aria-hidden="true">
+        <svg class="emblem__names" viewBox="0 0 300 300">
+          <defs><path id="arc-top" d="M36 150a114 114 0 0 1 228 0"/><path id="arc-bottom" d="M22 150a128 128 0 0 0 256 0"/></defs>
+          <text><textPath href="#arc-top" startOffset="50%" text-anchor="middle">${esc(f.brideShort)}</textPath></text>
+          <text><textPath href="#arc-bottom" startOffset="50%" text-anchor="middle">${esc(f.groomShort)}</textPath></text>
+        </svg>
+        <span class="emblem__rings"></span>
+      </div>`;
+}
+
 function card() {
   const k = c.card;
   const e = getEvent(k.highlightEvent);
@@ -117,6 +132,7 @@ function card() {
     <span class="card__frame" aria-hidden="true"></span>
     ${floral("tl")}${floral("br")}
     <div class="card__inner">
+      ${emblem()}
       <p class="verse"><span class="verse__text">“${esc(k.verse)}”</span><span class="verse__ref caps">${esc(k.verseRef)}</span></p>
       <h1 class="card__intro caps" id="card-title">${esc(k.intro)}</h1>
       ${person(k.bride)}
@@ -226,25 +242,6 @@ const sectionRenderers = {
   },
 };
 
-function footer() {
-  const f = c.footer;
-  const d = startDate(getEvent(c.card.highlightEvent));
-  return `
-  <footer class="footer reveal">
-    <div class="emblem" aria-hidden="true">
-      <svg class="emblem__names" viewBox="0 0 300 300">
-        <defs><path id="arc-top" d="M36 150a114 114 0 0 1 228 0"/><path id="arc-bottom" d="M22 150a128 128 0 0 0 256 0"/></defs>
-        <text><textPath href="#arc-top" startOffset="50%" text-anchor="middle">${esc(f.brideShort)}</textPath></text>
-        <text><textPath href="#arc-bottom" startOffset="50%" text-anchor="middle">${esc(f.groomShort)}</textPath></text>
-      </svg>
-      <span class="emblem__rings"></span>
-    </div>
-    <p class="footer__names script">${esc(c.site.title)}</p>
-    <p class="footer__line caps">${esc(f.line)}</p>
-    <p class="footer__date caps">${esc(dayNum(d))} · ${esc(month(d))} · ${esc(year(d))}</p>
-  </footer>`;
-}
-
 function envelope() {
   const v = c.envelope;
   const names = v.names.split("&").map((n) => n.trim());
@@ -312,7 +309,6 @@ ${card()}
   <div class="details" id="details">
 ${c.sections.map((sec, i) => sectionRenderers[sec.type](sec, i)).join("\n")}
   </div>
-${footer()}
 </main>
 </body>
 </html>

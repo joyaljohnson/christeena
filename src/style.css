@@ -59,7 +59,7 @@ a { color: var(--gold-text); }
 @keyframes foil { from { background-position: 0% 30%; } to { background-position: 100% 70%; } }
 
 /* ================= Page ================= */
-.page { position: relative; padding: 0 0 calc(28px + env(safe-area-inset-bottom)); }
+.page { position: relative; padding: 0 0 calc(56px + env(safe-area-inset-bottom)); }
 .js.is-intro body { overflow: hidden; }
 .js.is-intro .page { visibility: hidden; }
 
@@ -90,9 +90,9 @@ a { color: var(--gold-text); }
   flex-direction: column;
   justify-content: space-evenly;
   align-items: center;
-  gap: 10px;
+  gap: 4px;
   text-align: center;
-  padding: 84px 26px 70px;
+  padding: 22px 26px 54px;
 }
 .verse { display: flex; flex-direction: column; gap: 2px; }
 .verse__text { font-style: italic; font-size: 1.1875rem; line-height: 1.35; color: var(--ink); }
@@ -123,7 +123,7 @@ a { color: var(--gold-text); }
   font-size: .875rem; padding: 4px 0; min-width: 5.6em;
   border-top: 1px solid rgba(122, 90, 43, .55); border-bottom: 1px solid rgba(122, 90, 43, .55);
 }
-.highlight__day { font-size: 3rem; line-height: 1; font-weight: 500; color: var(--gold-text); }
+.highlight__day { font-size: 2.6rem; line-height: 1; font-weight: 500; color: var(--gold-text); }
 .highlight__venue { font-size: 1.125rem; line-height: 1.35; font-weight: 600; }
 .highlight__venue span { font-weight: 500; }
 .card__footnote { font-style: italic; font-size: 1.0625rem; max-width: 22em; }
@@ -201,14 +201,11 @@ a { color: var(--gold-text); }
 .names { display: grid; gap: 16px; }
 .names li { font-size: 1.25rem; }
 
-/* ---- footer ---- */
-.footer { padding: 56px 20px 24px; text-align: center; display: flex; flex-direction: column; align-items: center; gap: 6px; }
-.emblem { position: relative; width: 220px; aspect-ratio: 1; margin-bottom: 6px; }
+/* ---- emblem (top of the letter) ---- */
+.emblem { position: relative; width: min(132px, 34vw); aspect-ratio: 1; flex: none; }
 .emblem__names { position: absolute; inset: 0; width: 100%; height: 100%; }
-.emblem__names text { fill: var(--gold-text); font-family: "Cormorant Garamond", serif; font-weight: 600; font-size: 19px; letter-spacing: .34em; text-transform: uppercase; }
+.emblem__names text { fill: var(--gold-text); font-family: "Cormorant Garamond", serif; font-weight: 600; font-size: 24px; letter-spacing: .28em; text-transform: uppercase; }
 .emblem__rings { --art: url(assets/emblem-rings.webp); position: absolute; inset: 23%; }
-.footer__names { font-size: 2.4rem; color: var(--gold-deep); }
-.footer__line, .footer__date { color: var(--gold-text); }
 
 /* reveal on scroll (JS adds .is-in) */
 .js .reveal { opacity: 0; transform: translateY(18px); transition: opacity .9s ease, transform .9s cubic-bezier(.2, .7, .2, 1); }
