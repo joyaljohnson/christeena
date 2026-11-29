@@ -35,9 +35,7 @@
       "parents": "Mr. Jose Michael & Mrs. Delna Jose",
       "house": "Erakathu House",
       "place": "Bengaluru"
-    },
-    "highlightEvent": "betrothal",
-    "footnote": "followed by the wedding on Sunday, 10 January 2027 in Bengaluru"
+    }
   },
 
   "events": [
@@ -85,6 +83,8 @@
   ],
 
   "sections": [
+    { "type": "highlight", "event": "betrothal", "footnote": "followed by the wedding on Sunday, 10 January 2027 in Bengaluru" },
+
     { "type": "countdown", "title": "Counting down", "targets": [
       { "event": "betrothal", "label": "to the Betrothal" },
       { "event": "holy-matrimony", "label": "to the Wedding" }

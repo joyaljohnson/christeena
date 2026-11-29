@@ -125,8 +125,6 @@ function emblem() {
 
 function card() {
   const k = c.card;
-  const e = getEvent(k.highlightEvent);
-  const d = startDate(e);
   return `
   <article class="card paper" id="card" aria-labelledby="card-title">
     <span class="card__frame" aria-hidden="true"></span>
@@ -139,16 +137,6 @@ function card() {
       <div class="amp">${heartCross}</div>
       ${person(k.groom)}
       ${divider}
-      <div class="highlight">
-        <p class="highlight__label caps">${esc(e.name)}</p>
-        <p class="highlight__date">
-          <span class="highlight__weekday caps">${esc(weekday(d))}</span>
-          <span class="highlight__row"><span class="highlight__month caps">${esc(month(d))}</span><span class="highlight__day">${esc(dayNum(d))}</span><span class="highlight__year caps">${esc(year(d))}</span></span>
-          <span class="highlight__time caps">${esc(timeLabel(e))}</span>
-        </p>
-        <p class="highlight__venue">${esc(e.venue)}<br><span>${esc(e.address)}</span></p>
-      </div>
-      ${k.footnote ? `<p class="card__footnote">${esc(k.footnote)}</p>` : ""}
     </div>
     <a class="scroll-cue" href="#details" aria-label="Scroll to the details"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
   </article>`;
@@ -185,6 +173,22 @@ function sectionCard(sec) {
 }
 
 const sectionRenderers = {
+  // The headline date (the Betrothal), shown just below the letter.
+  highlight(s, i) {
+    const e = getEvent(s.event);
+    const d = startDate(e);
+    return `
+    <section class="section highlight reveal" aria-labelledby="s${i}">
+      <h2 class="highlight__label caps" id="s${i}">${esc(e.name)}</h2>
+      <p class="highlight__date">
+        <span class="highlight__weekday caps">${esc(weekday(d))}</span>
+        <span class="highlight__row"><span class="highlight__month caps">${esc(month(d))}</span><span class="highlight__day">${esc(dayNum(d))}</span><span class="highlight__year caps">${esc(year(d))}</span></span>
+        <span class="highlight__time caps">${esc(timeLabel(e))}</span>
+      </p>
+      <p class="highlight__venue">${esc(e.venue)}<br><span>${esc(e.address)}</span></p>
+      ${s.footnote ? `<p class="card__footnote">${esc(s.footnote)}</p>` : ""}
+    </section>`;
+  },
   countdown(s, i) {
     const targets = s.targets.map((t) => ({ at: startDate(getEvent(t.event)).toISOString(), label: t.label }));
     return `
