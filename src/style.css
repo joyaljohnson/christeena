@@ -219,7 +219,7 @@ a { color: var(--gold-text); }
 
 /* ---- text is written letter by letter (JS wraps letters in .ch and adds .is-on) ---- */
 .js .type .ch { opacity: 0; }
-.js .type.is-on .ch { animation: ink .8s ease forwards; animation-delay: calc(var(--i) * var(--speed, 48ms)); }
+.js .type.is-on .ch { animation: ink .5s ease forwards; animation-delay: var(--d, 0ms); }
 @keyframes ink { from { opacity: 0; } to { opacity: 1; } }
 
 /* ---- line art draws itself (a soft mask sweeps across the artwork) ---- */
@@ -244,6 +244,15 @@ a { color: var(--gold-text); }
 }
 /* keep only the artwork's lines where the sweep has reached (must follow the mask shorthands above) */
 .js .floral.draw, .js .divider.draw, .js .emblem__rings.draw { -webkit-mask-composite: source-in; mask-composite: intersect; }
+/* buttons and links fade in when their turn comes */
+.js .seq-fade { opacity: 0; transition: opacity .6s ease, background-color .2s, color .2s, transform .2s; }
+.js .seq-fade.is-on { opacity: 1; }
+/* anything the reader has already scrolled past is shown straight away */
+.js .is-now .ch, .js .type.is-now .ch { animation: none; opacity: 1; }
+.js .draw.is-now { --draw: 115%; animation: none; }
+.js .draw-svg.is-now :is(path, circle, rect) { animation: none; stroke-dashoffset: 0; }
+.js .emblem__names.draw-svg.is-now text { animation: none; stroke-dashoffset: 0; fill-opacity: 1; stroke-width: 0; }
+.js .reveal.is-now, .js .seq-fade.is-now { transition: none; }
 /* drawn strokes: icons, the heart, the scroll arrow */
 .js .draw-svg :is(path, circle, rect) { stroke-dasharray: 1; stroke-dashoffset: 1; }
 .js .draw-svg.is-on :is(path, circle, rect) { animation: stroke 1.8s ease-in-out forwards; }
@@ -368,6 +377,7 @@ a { color: var(--gold-text); }
   .floral, .divider, .emblem__rings, .scroll-cue, .seal::after { animation: none; }
   .js .reveal { opacity: 1; transform: none; transition: none; }
   .js .type .ch { opacity: 1; animation: none; }
+  .js .seq-fade { opacity: 1; }
 }
 
 @media (min-width: 700px) {
