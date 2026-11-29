@@ -272,11 +272,59 @@
       }))
     : [];
 
+  // ---- auto-scroll: the page follows the line being written ----
+  // It only ever moves down, gently. As soon as the reader scrolls by themselves it stops
+  // for the rest of the visit, and sections then start as they are scrolled into view.
+  let autoScroll = motion;
+  // One continuous glide: new lines only move the target further down, so the motion
+  // never restarts from a standstill.
+  let scrollTarget = 0, gliding = false;
+  function glideTo(y) {
+    const max = document.documentElement.scrollHeight - window.innerHeight;
+    scrollTarget = Math.max(scrollTarget, window.scrollY, Math.min(y, max));
+    if (gliding) return;
+    gliding = true;
+    let last = performance.now();
+    const tick = (now) => {
+      const left = scrollTarget - window.scrollY;
+      if (!autoScroll || left <= 0.5) { gliding = false; return; }
+      // time-based easing: covers ~63% of the remaining distance every 380ms, however
+      // often the screen repaints
+      const dt = Math.min(250, now - last);
+      last = now;
+      const stepPx = left * (1 - Math.exp(-dt / 380));
+      window.scrollTo({ top: window.scrollY + Math.max(0.6, stepPx), behavior: "instant" });
+      requestAnimationFrame(tick);
+    };
+    requestAnimationFrame(tick);
+  }
+  // when the line that is starting is near the bottom edge, glide it up to about 60% of the way down
+  function follow(el) {
+    if (!autoScroll || el.classList.contains("reveal")) return;
+    // corner florals and the scroll arrow sit at the very bottom of the letter; they are
+    // decoration, so the page never scrolls just to show them
+    if (el.classList.contains("floral") || el.closest(".scroll-cue")) return;
+    const r = el.getBoundingClientRect();
+    if (r.bottom > window.innerHeight * 0.9) glideTo(window.scrollY + r.bottom - window.innerHeight * 0.6);
+  }
+  function stopAutoScroll() {
+    if (!autoScroll) return;
+    autoScroll = false;
+  }
+  function listenForReader() {
+    window.addEventListener("wheel", stopAutoScroll, { passive: true });
+    window.addEventListener("touchmove", stopAutoScroll, { passive: true });
+    window.addEventListener("keydown", (e) => {
+      if (["ArrowDown", "ArrowUp", "PageDown", "PageUp", "Home", "End", " "].includes(e.key)) stopAutoScroll();
+    });
+  }
+
   function runSection(i) {
     const s = seq[i];
     if (!s || s.started) return;
     if (i > 0 && !seq[i - 1].done) return;           // the one before is still playing
-    if (!s.inView && !scrolledPast(s.sec)) return;   // not reached yet
+    // not reached yet (with auto-scroll on, the page brings it into view itself)
+    if (!s.inView && !scrolledPast(s.sec) && !autoScroll) return;
     s.started = true;
     let k = 0;
     const next = () => {
@@ -284,6 +332,7 @@
       if (scrolledPast(s.sec)) { s.items.slice(k).forEach(showNow); k = s.items.length; }
       if (k >= s.items.length) { s.done = true; runSection(i + 1); return; }
       const el = s.items[k++];
+      follow(el);
       start(el);
       setTimeout(next, holdAfter(el));
     };
@@ -307,6 +356,7 @@
       return;
     }
     startLetter();
+    listenForReader();
     const io = new IntersectionObserver((entries) => {
       for (const e of entries) {
         if (!e.isIntersecting) continue;
