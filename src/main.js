@@ -57,10 +57,8 @@
     front: $(".env-front", intro),
     flap: $(".env-flap", intro),
     seal: $(".seal", intro),
-    clip: $(".card-clip", intro),
   };
   let state = "closed"; // closed | opening | done
-  let ghost = null;
   let raf = 0;
 
   function setEnvelope(dy, angle) {
@@ -71,21 +69,6 @@
     els.flap.style.zIndex = Math.abs(angle) > 90 ? 2 : 6;
   }
 
-  // A copy of the real card, placed exactly where the card sits on the page.
-  function buildGhost() {
-    els.clip.textContent = "";
-    ghost = card.cloneNode(true);
-    ghost.removeAttribute("id");
-    ghost.querySelectorAll("[id]").forEach((n) => n.removeAttribute("id"));
-    ghost.querySelectorAll("a, button").forEach((n) => n.setAttribute("tabindex", "-1"));
-    ghost.classList.add("card-ghost");
-    const r = card.getBoundingClientRect();
-    ghost.style.width = `${r.width}px`;
-    ghost.style.height = `${r.height}px`;
-    ghost.style.transform = `translate3d(${r.left}px, ${r.top}px, 0)`;
-    els.clip.appendChild(ghost);
-  }
-
   function resetIntro() {
     cancelAnimationFrame(raf);
     state = "closed";
@@ -94,7 +77,7 @@
     main.inert = true;
     els.seal.style.transform = "";
     els.seal.querySelector("img").style.filter = "";
-    els.clip.textContent = "";
+    root.classList.remove("is-revealing");
     setEnvelope(0, 0);
   }
 
@@ -105,7 +88,7 @@
     intro.classList.add("is-gone");
     main.inert = false;
     main.focus({ preventScroll: true });
-    observeReveals();
+    observeAnims();
   }
 
   function fadeOut() {
@@ -121,16 +104,18 @@
     if (reduceMotion.matches) return fadeOut();
 
     state = "opening";
-    intro.classList.add("is-opening");
     window.scrollTo(0, 0);
-    buildGhost();
-    const H = els.back.getBoundingClientRect().height;
+    // the real letter sits right behind the envelope and is uncovered as it moves
+    intro.classList.add("is-opening");
+    root.classList.add("is-revealing");
+    const H = els.front.getBoundingClientRect().height;
+    const cardAnims = anims.filter((el) => card.contains(el)).map((el) => ({ el, top: el.getBoundingClientRect().top, on: false }));
 
     const T = {
       press: [0, 0.2], lift: [0.2, 0.8],
       flap: 0.75,          // flap swings up and out of frame
-      pull: [2.1, 6.4],    // envelope is drawn down, uncovering the card
-      end: 6.5,
+      pull: [2.5, 7.0],    // envelope is drawn down, uncovering the card
+      end: 7.1,
     };
     const sealImg = els.seal.querySelector("img");
     const t0 = performance.now();
@@ -151,6 +136,12 @@
       const pull = ease.inOutCubic(seg(t, ...T.pull));
       const dy = (H + 40) * pull;
       setEnvelope(dy, angle);
+
+      // 4. each line writes itself, and each drawing draws itself, once it is uncovered
+      if (angle < -60) {
+        const edge = H * 0.3 + dy;
+        for (const it of cardAnims) if (!it.on && it.top + 6 < edge) { it.on = true; play(it.el); }
+      }
 
       if (t >= T.end) return finish();
       raf = requestAnimationFrame(frame);
@@ -195,20 +186,100 @@
     tick();
   }
 
-  // ---------------- reveal on scroll ----------------
+  // ---------------- writing, drawing and fading in ----------------
+  // Text is written letter by letter, line art draws itself, cards fade up, each when it
+  // is uncovered (on the letter) or scrolled into view (below it).
+  const motion = !reduceMotion.matches;
+  const TEXT = [
+    ".verse__text", ".verse__ref", ".card__intro", ".person__name", ".person__parents", ".person__house",
+    ".highlight__label", ".highlight__weekday", ".highlight__month", ".highlight__day", ".highlight__year",
+    ".highlight__time", ".highlight__venue", ".card__footnote", ".section__title", ".countdown__unit",
+    ".event__when", ".event__name", ".part__time", ".event__venue", ".section__text", ".soon", ".names li",
+  ].map((s) => `.page ${s}`).join(", ");
+  const DRAW = ".page .floral, .page .divider, .page .emblem__rings";
+  const STROKE = ".page svg.icon, .page svg.heart-cross, .page .emblem__names, .page .scroll-cue svg";
+
+  // Wrap every letter in a span (screen readers get one plain copy instead).
+  function splitLetters(el) {
+    const plain = document.createElement("span");
+    plain.className = "sr-only";
+    const parts = [];
+    const walk = (n) => n.childNodes.forEach((c) => {
+      if (c.nodeType === 3) parts.push(c.nodeValue); else if (c.nodeName === "BR") parts.push(" "); else walk(c);
+    });
+    walk(el);
+    plain.textContent = parts.join("").replace(/\s+/g, " ").trim();
+    const shown = document.createElement("span");
+    shown.setAttribute("aria-hidden", "true");
+    while (el.firstChild) shown.appendChild(el.firstChild);
+    let i = 0;
+    const wrap = (n) => [...n.childNodes].forEach((c) => {
+      if (c.nodeType !== 3) return wrap(c);
+      const frag = document.createDocumentFragment();
+      for (const ch of c.nodeValue) {
+        if (/\s/.test(ch)) { frag.appendChild(document.createTextNode(ch)); continue; }
+        const s = document.createElement("span");
+        s.className = "ch";
+        s.style.setProperty("--i", i++);
+        s.textContent = ch;
+        frag.appendChild(s);
+      }
+      c.replaceWith(frag);
+    });
+    wrap(shown);
+    el.append(plain, shown);
+    el.classList.add("type");
+    // script lines are written more slowly, like a pen
+    const slow = el.classList.contains("script") || el.closest(".script");
+    el.style.setProperty("--speed", slow ? "110ms" : "58ms");
+  }
+
+  const anims = [];
+  if (motion) {
+    document.querySelectorAll(TEXT).forEach((el) => { splitLetters(el); anims.push(el); });
+    document.querySelectorAll(DRAW).forEach((el) => { el.classList.add("draw"); anims.push(el); });
+    document.querySelectorAll(STROKE).forEach((el) => { el.classList.add("draw-svg"); anims.push(el); });
+    // the envelope's own florals draw in as soon as the page opens
+    // (not for the WhatsApp preview photo, which must show them finished)
+    if (intro && !root.classList.contains("og")) intro.querySelectorAll(".floral").forEach((el, k) => {
+      el.classList.add("draw");
+      setTimeout(() => el.classList.add("is-on"), 300 + k * 250);
+    });
+  }
+
+  // Start one animation; things that come into view together start a beat apart.
+  let lastStart = 0;
+  function play(el) {
+    if (el.dataset.played) return;
+    el.dataset.played = "1";
+    const now = performance.now();
+    const at = Math.min(now + 900, Math.max(now, lastStart + 260)); // never wait more than ~1s
+    lastStart = at;
+    setTimeout(() => el.classList.add("is-on"), at - now);
+  }
+
   let observing = false;
-  function observeReveals() {
+  function observeAnims() {
     if (observing) return;
     observing = true;
-    const items = document.querySelectorAll(".page .reveal");
-    if (reduceMotion.matches || !("IntersectionObserver" in window)) {
-      items.forEach((n) => n.classList.add("is-in"));
+    const reveals = document.querySelectorAll(".page .reveal");
+    if (!motion || !("IntersectionObserver" in window)) {
+      reveals.forEach((n) => n.classList.add("is-in"));
+      anims.forEach((n) => n.classList.add("is-on"));
       return;
     }
     const io = new IntersectionObserver((entries) => {
-      for (const e of entries) if (e.isIntersecting) { e.target.classList.add("is-in"); io.unobserve(e.target); }
-    }, { rootMargin: "0px 0px -8% 0px" });
-    items.forEach((n) => io.observe(n));
+      entries
+        .filter((e) => e.isIntersecting)
+        .sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top)
+        .forEach((e) => {
+          io.unobserve(e.target);
+          if (e.target.classList.contains("reveal")) e.target.classList.add("is-in");
+          else play(e.target);
+        });
+    }, { rootMargin: "0px 0px -10% 0px" });
+    reveals.forEach((n) => io.observe(n));
+    anims.forEach((n) => { if (!n.dataset.played) io.observe(n); });
   }
-  if (!intro) observeReveals();
+  if (!intro) observeAnims();
 })();

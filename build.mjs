@@ -31,6 +31,9 @@ const timeLabel = (e) => `${time(startDate(e))}${e.timeSuffix ? " " + e.timeSuff
 
 const hash = (file) => createHash("sha1").update(readFileSync(file)).digest("hex").slice(0, 8);
 
+// pathLength="1" lets each stroke be drawn on with CSS, whatever its real length.
+const drawable = (svg) => svg.replace(/<(path|circle|rect)\b/g, '<$1 pathLength="1"');
+
 // ---------- icons (inline SVG, decorative) ----------
 const ICONS = {
   rings: `<circle cx="19" cy="26" r="9"/><circle cx="29" cy="26" r="9"/><path d="M16 13l3-4 3 4"/>`,
@@ -39,9 +42,9 @@ const ICONS = {
   flower: `<circle cx="24" cy="20" r="3.5"/><path d="M24 16.5c-4.5-3-8.5 1.5-4.4 5M27.5 20c3-4.5-1.5-8.5-5-4.4M24 23.5c4.5 3 8.5-1.5 4.4-5M20.5 20c-3 4.5 1.5 8.5 5 4.4"/><path d="M24 23.5V41M24 33c-3-4-8-4-10-2 2 3 7 4 10 2zM24 30c3-4 8-4 10-2-2 3-7 4-10 2z"/>`,
 };
 const icon = (name) =>
-  `<svg class="icon" viewBox="0 0 48 48" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">${ICONS[name] || ICONS.heart}</g></svg>`;
+  drawable(`<svg class="icon" viewBox="0 0 48 48" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">${ICONS[name] || ICONS.heart}</g></svg>`);
 
-const heartCross = `<svg class="heart-cross" viewBox="0 0 40 36" aria-hidden="true" focusable="false"><path d="M20 33S3 23 3 12.2A8.6 8.6 0 0 1 20 8.4a8.6 8.6 0 0 1 17 3.8C37 23 20 33 20 33z" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M20 12.5v12M16 16.5h8" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>`;
+const heartCross = drawable(`<svg class="heart-cross" viewBox="0 0 40 36" aria-hidden="true" focusable="false"><path d="M20 33S3 23 3 12.2A8.6 8.6 0 0 1 20 8.4a8.6 8.6 0 0 1 17 3.8C37 23 20 33 20 33z" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M20 12.5v12M16 16.5h8" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>`);
 
 const floral = (pos) => `<span class="floral floral--${pos}" aria-hidden="true"></span>`;
 const divider = `<span class="divider" aria-hidden="true"></span>`;
@@ -138,7 +141,7 @@ function card() {
       ${person(k.groom)}
       ${divider}
     </div>
-    <a class="scroll-cue" href="#details" aria-label="Scroll to the details"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+    <a class="scroll-cue" href="#details" aria-label="Scroll to the details"><svg viewBox="0 0 24 24" aria-hidden="true"><path pathLength="1" d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
   </article>`;
 }
 
@@ -150,7 +153,7 @@ function sectionCard(sec) {
   const oneVenue = new Set(evs.map((e) => e.maps)).size === 1;
   const dir = (e) => `<a class="part__link" href="${esc(e.maps)}" target="_blank" rel="noopener">Get directions<span class="sr-only"> to ${esc(e.venue)} (opens Google Maps)</span></a>`;
   return `
-      <div class="event">
+      <div class="event reveal">
         <p class="event__when caps"><time datetime="${esc(d.toISOString().slice(0, 10))}">${esc(longDate(d))}</time></p>
         <ul class="parts" role="list">${evs
           .map(
@@ -178,7 +181,7 @@ const sectionRenderers = {
     const e = getEvent(s.event);
     const d = startDate(e);
     return `
-    <section class="section highlight reveal" aria-labelledby="s${i}">
+    <section class="section highlight" aria-labelledby="s${i}">
       <h2 class="highlight__label caps" id="s${i}">${esc(e.name)}</h2>
       <p class="highlight__date">
         <span class="highlight__weekday caps">${esc(weekday(d))}</span>
@@ -192,17 +195,17 @@ const sectionRenderers = {
   countdown(s, i) {
     const targets = s.targets.map((t) => ({ at: startDate(getEvent(t.event)).toISOString(), label: t.label }));
     return `
-    <section class="section countdown reveal" aria-labelledby="s${i}" data-targets='${esc(JSON.stringify(targets))}' data-after="${esc(s.after)}">
+    <section class="section countdown" aria-labelledby="s${i}" data-targets='${esc(JSON.stringify(targets))}' data-after="${esc(s.after)}">
       <h2 class="section__title script" id="s${i}">${esc(s.title)}</h2>
       <p class="countdown__label caps" data-countdown-label>${esc(targets[0].label)}</p>
       <div class="countdown__grid" role="timer" aria-live="off">
-        ${["days", "hours", "minutes", "seconds"].map((u) => `<div class="countdown__cell"><span class="countdown__num" data-unit="${u}">–</span><span class="countdown__unit caps">${u}</span></div>`).join("")}
+        ${["days", "hours", "minutes", "seconds"].map((u) => `<div class="countdown__cell reveal" style="--i:${["days", "hours", "minutes", "seconds"].indexOf(u)}"><span class="countdown__num" data-unit="${u}">–</span><span class="countdown__unit caps">${u}</span></div>`).join("")}
       </div>
     </section>`;
   },
   events(s, i) {
     return `
-    <section class="section reveal" aria-labelledby="s${i}">
+    <section class="section" aria-labelledby="s${i}">
       ${divider}
       <h2 class="section__title script" id="s${i}">${esc(s.title)}</h2>
       ${sectionCard(s)}
@@ -210,7 +213,7 @@ const sectionRenderers = {
   },
   text(s, i) {
     return `
-    <section class="section section--small reveal" aria-labelledby="s${i}" id="${esc(s.id || "")}">
+    <section class="section section--small" aria-labelledby="s${i}" id="${esc(s.id || "")}">
       ${divider}
       <h2 class="section__title script" id="s${i}">${esc(s.title)}</h2>
       <p class="section__text">${esc(s.text)}</p>
@@ -221,7 +224,7 @@ const sectionRenderers = {
       ? `<a class="btn" href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.label)}</a>`
       : `<p class="soon caps">${esc(s.comingSoon)}</p>`;
     return `
-    <section class="section section--small reveal" aria-labelledby="s${i}" id="${esc(s.id || "")}">
+    <section class="section section--small" aria-labelledby="s${i}" id="${esc(s.id || "")}">
       ${divider}
       <h2 class="section__title script" id="s${i}">${esc(s.title)}</h2>
       ${s.text ? `<p class="section__text">${esc(s.text)}</p>` : ""}
@@ -230,7 +233,7 @@ const sectionRenderers = {
   },
   names(s, i) {
     return `
-    <section class="section section--small reveal" aria-labelledby="s${i}">
+    <section class="section section--small" aria-labelledby="s${i}">
       ${divider}
       <h2 class="section__title script" id="s${i}">${esc(s.title)}</h2>
       <div class="names">${s.groups
@@ -251,7 +254,6 @@ function envelope() {
   const names = v.names.split("&").map((n) => n.trim());
   return `
   <div class="intro" id="intro" aria-label="Invitation envelope">
-    <div class="card-clip" aria-hidden="true"></div>
     <div class="intro__stage">
       <div class="env env-back" aria-hidden="true"></div>
       <div class="env env-front" aria-hidden="true">

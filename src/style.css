@@ -62,6 +62,10 @@ a { color: var(--gold-text); }
 .page { position: relative; padding: 0 0 calc(56px + env(safe-area-inset-bottom)); }
 .js.is-intro body { overflow: hidden; }
 .js.is-intro .page { visibility: hidden; }
+/* while the envelope opens, the real letter sits right behind it */
+.js.is-intro.is-revealing .page { visibility: visible; }
+.js .intro.is-opening { background: none; }
+.js .intro.is-opening .env-back { display: none; }
 
 .paper {
   background: var(--paper) url(assets/paper.jpg) repeat;
@@ -105,9 +109,6 @@ a { color: var(--gold-text); }
   white-space: nowrap;
   padding: .1em .15em 0;
   color: var(--gold-deep);
-  background: var(--foil-text);
-  -webkit-background-clip: text; background-clip: text;
-  -webkit-text-fill-color: transparent;
 }
 .person__parents { font-size: 1rem; line-height: 1.35; }
 .person__rel { font-style: italic; }
@@ -208,9 +209,49 @@ a { color: var(--gold-text); }
 .emblem__names text { fill: var(--gold-text); font-family: "Cormorant Garamond", serif; font-weight: 600; font-size: 24px; letter-spacing: .28em; text-transform: uppercase; }
 .emblem__rings { --art: url(assets/emblem-rings.webp); position: absolute; inset: 23%; }
 
-/* reveal on scroll (JS adds .is-in) */
-.js .reveal { opacity: 0; transform: translateY(18px); transition: opacity .9s ease, transform .9s cubic-bezier(.2, .7, .2, 1); }
+/* ---- cards fade up as they scroll into view (JS adds .is-in) ---- */
+.js .reveal {
+  opacity: 0; transform: translateY(26px) scale(.985);
+  transition: opacity 1.2s ease, transform 1.2s cubic-bezier(.2, .7, .2, 1);
+  transition-delay: calc(var(--i, 0) * 140ms);
+}
 .js .reveal.is-in { opacity: 1; transform: none; }
+
+/* ---- text is written letter by letter (JS wraps letters in .ch and adds .is-on) ---- */
+.js .type .ch { opacity: 0; }
+.js .type.is-on .ch { animation: ink .8s ease forwards; animation-delay: calc(var(--i) * var(--speed, 48ms)); }
+@keyframes ink { from { opacity: 0; } to { opacity: 1; } }
+
+/* ---- line art draws itself (a soft mask sweeps across the artwork) ---- */
+@property --draw { syntax: "<percentage>"; inherits: false; initial-value: 115%; }
+.js .draw { --draw: 0%; }
+.js .draw.is-on { animation: draw 2.6s cubic-bezier(.45, .1, .3, 1) forwards, foil 9s ease-in-out 2.6s infinite alternate; }
+@keyframes draw { to { --draw: 115%; } }
+/* corner florals grow out from their corner */
+.js .floral.draw {
+  -webkit-mask: var(--art) no-repeat center / contain, radial-gradient(circle farthest-corner at 0 0, #000 calc(var(--draw) - 14%), transparent var(--draw));
+  mask: var(--art) no-repeat center / contain, radial-gradient(circle farthest-corner at 0 0, #000 calc(var(--draw) - 14%), transparent var(--draw));
+}
+/* dividers grow outwards from the rose in the middle */
+.js .divider.draw {
+  -webkit-mask: var(--art) no-repeat center / contain, linear-gradient(90deg, transparent calc(50% - var(--draw) / 2 - 6%), #000 calc(50% - var(--draw) / 2), #000 calc(50% + var(--draw) / 2), transparent calc(50% + var(--draw) / 2 + 6%));
+  mask: var(--art) no-repeat center / contain, linear-gradient(90deg, transparent calc(50% - var(--draw) / 2 - 6%), #000 calc(50% - var(--draw) / 2), #000 calc(50% + var(--draw) / 2), transparent calc(50% + var(--draw) / 2 + 6%));
+}
+/* the rings are traced round like a pen going in a circle */
+.js .emblem__rings.draw {
+  -webkit-mask: var(--art) no-repeat center / contain, conic-gradient(from -90deg, #000 calc(var(--draw) * .87), transparent calc(var(--draw) * .87 + 2%));
+  mask: var(--art) no-repeat center / contain, conic-gradient(from -90deg, #000 calc(var(--draw) * .87), transparent calc(var(--draw) * .87 + 2%));
+}
+/* keep only the artwork's lines where the sweep has reached (must follow the mask shorthands above) */
+.js .floral.draw, .js .divider.draw, .js .emblem__rings.draw { -webkit-mask-composite: source-in; mask-composite: intersect; }
+/* drawn strokes: icons, the heart, the scroll arrow */
+.js .draw-svg :is(path, circle, rect) { stroke-dasharray: 1; stroke-dashoffset: 1; }
+.js .draw-svg.is-on :is(path, circle, rect) { animation: stroke 1.8s ease-in-out forwards; }
+@keyframes stroke { to { stroke-dashoffset: 0; } }
+/* the curved names round the emblem: outline is traced, then filled */
+.js .emblem__names.draw-svg text { stroke: var(--gold-text); stroke-width: .6; stroke-dasharray: 260; stroke-dashoffset: 260; fill-opacity: 0; }
+.js .emblem__names.draw-svg.is-on text { animation: trace 2.4s ease-in-out forwards; }
+@keyframes trace { 70% { stroke-dashoffset: 0; fill-opacity: 0; } to { stroke-dashoffset: 0; fill-opacity: 1; stroke-width: 0; } }
 
 /* ---- music toggle ---- */
 /* shown only on the card, never on the envelope; 39px circle inside a 44px tap area */
@@ -246,8 +287,6 @@ a { color: var(--gold-text); }
 /* the envelope fills the phone screen; on wider screens it stays a phone-width column */
 .intro__stage { position: absolute; top: 0; bottom: 0; left: 0; right: 0; width: min(100%, 480px); margin: 0 auto; overflow: hidden; }
 .env { position: absolute; inset: 0; will-change: transform; }
-.card-clip { position: absolute; inset: 0; z-index: 3; pointer-events: none; }
-.card-ghost { position: absolute; left: 0; top: 0; margin: 0; will-change: transform; }
 
 .env-back { z-index: 1; background: linear-gradient(180deg, #E6DAC3, #EFE6D5 45%, #EDE3D0); }
 /* the front pocket: one even paper, open in a V at the top so the letter shows through
@@ -328,6 +367,7 @@ a { color: var(--gold-text); }
   html { scroll-behavior: auto; }
   .floral, .divider, .emblem__rings, .scroll-cue, .seal::after { animation: none; }
   .js .reveal { opacity: 1; transform: none; transition: none; }
+  .js .type .ch { opacity: 1; animation: none; }
 }
 
 @media (min-width: 700px) {
