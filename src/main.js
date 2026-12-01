@@ -279,36 +279,45 @@
   // for the rest of the visit, and sections then start as they are scrolled into view.
   // can be switched off from the /admin page (settings.json)
   let autoScroll = motion && root.dataset.autoScroll !== "false";
-  // One continuous glide: new lines only move the target further down, so the motion
-  // never restarts from a standstill.
+  // One continuous glide driven by a critically damped spring: the speed rises and falls
+  // gradually (never jumps), new lines only move the target further down, and a target
+  // that moves while gliding just carries the motion on without a stop.
+  const GLIDE_STIFFNESS = 2.4; // rad/s: higher catches up faster, lower is lazier
+  const GLIDE_MAX_SPEED = 300; // px per second
   let scrollTarget = 0, gliding = false;
   function glideTo(y) {
-    const max = document.documentElement.scrollHeight - window.innerHeight;
-    scrollTarget = Math.max(scrollTarget, window.scrollY, Math.min(y, max));
+    scrollTarget = Math.max(scrollTarget, window.scrollY, y);
     if (gliding) return;
     gliding = true;
-    let last = performance.now();
+    // the position is kept as a fraction here: the browser rounds scrollY, and reading it
+    // back every frame would make the speed stutter
+    let pos = window.scrollY, v = 0, last = performance.now();
     const tick = (now) => {
-      const left = scrollTarget - window.scrollY;
-      if (!autoScroll || left <= 0.5) { gliding = false; return; }
-      // time-based easing: covers ~63% of the remaining distance every 380ms, however
-      // often the screen repaints
-      const dt = Math.min(250, now - last);
+      if (!autoScroll) { gliding = false; return; }
+      const dt = Math.min(0.05, (now - last) / 1000);
       last = now;
-      const stepPx = left * (1 - Math.exp(-dt / 380));
-      window.scrollTo({ top: window.scrollY + Math.max(0.6, stepPx), behavior: "instant" });
+      if (Math.abs(window.scrollY - pos) > 3) pos = window.scrollY; // moved by something else
+      const max = document.documentElement.scrollHeight - window.innerHeight;
+      const target = Math.min(scrollTarget, max);
+      const w = GLIDE_STIFFNESS;
+      v += (w * w * (target - pos) - 2 * w * v) * dt;
+      v = Math.min(GLIDE_MAX_SPEED, Math.max(0, v)); // only ever downwards
+      pos = Math.min(target, pos + v * dt);
+      window.scrollTo(0, pos);
+      if (target - pos < 0.5 && v < 4) { gliding = false; return; }
       requestAnimationFrame(tick);
     };
     requestAnimationFrame(tick);
   }
-  // when the line that is starting is near the bottom edge, glide it up to about 60% of the way down
+  // once the line that is starting is past ~70% of the screen, ease it back to ~60%;
+  // small, frequent nudges blend into one slow drift
   function follow(el) {
     if (!autoScroll || el.classList.contains("reveal")) return;
     // corner florals and the scroll arrow sit at the very bottom of the letter; they are
     // decoration, so the page never scrolls just to show them
     if (el.classList.contains("floral") || el.closest(".scroll-cue")) return;
     const r = el.getBoundingClientRect();
-    if (r.bottom > window.innerHeight * 0.9) glideTo(window.scrollY + r.bottom - window.innerHeight * 0.6);
+    if (r.bottom > window.innerHeight * 0.7) glideTo(window.scrollY + r.bottom - window.innerHeight * 0.6);
   }
   function stopAutoScroll() {
     if (!autoScroll) return;
