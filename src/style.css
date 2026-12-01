@@ -99,7 +99,7 @@ a { color: var(--gold-text); }
   padding: 36px 26px 64px;
 }
 .verse { display: flex; flex-direction: column; gap: 2px; }
-.verse__text { font-style: italic; font-size: 1.1875rem; line-height: 1.35; color: var(--ink); }
+.verse__text { font-style: italic; font-size: 1.1875rem; line-height: 1.35; color: var(--ink); text-wrap: balance; }
 .verse__ref { color: var(--gold-text); font-size: .8125rem; }
 .card__intro { color: var(--gold-text); font-size: .9375rem; letter-spacing: .22em; }
 
