@@ -250,6 +250,11 @@
       el.classList.add("draw");
       setTimeout(() => el.classList.add("is-on"), 300 + k * 250);
     });
+    // Once a piece of line art has finished drawing, drop the sweep mask and keep only the
+    // artwork's own mask: Chrome leaves a hairline box round a two-layer composited mask.
+    document.addEventListener("animationend", (e) => {
+      if (e.animationName === "draw") e.target.classList.remove("draw");
+    });
   }
 
   // How long to wait after starting an item before the next one starts.
@@ -261,7 +266,10 @@
     return 300 / SPEED; // cards fading up, buttons and links
   }
   const start = (el) => el.classList.add(el.classList.contains("reveal") ? "is-in" : "is-on");
-  const showNow = (el) => el.classList.add("is-in", "is-on", "is-now");
+  const showNow = (el) => {
+    el.classList.add("is-in", "is-on", "is-now");
+    el.classList.remove("draw"); // finished line art needs no sweep mask (see animationend above)
+  };
   const scrolledPast = (sec) => sec.getBoundingClientRect().bottom < 0;
 
   const ITEMS = ".type, .draw, .draw-svg, .reveal, .seq-fade";
