@@ -140,7 +140,7 @@ a { color: var(--gold-text); }
 @keyframes bob { 50% { transform: translateY(6px); } }
 
 /* ---- sections ---- */
-.details { width: min(100%, 460px); margin: 0 auto; padding: 0 12px; }
+.details { width: min(100%, 460px); margin: 0 auto; padding: 0 12px calc(24px + env(safe-area-inset-bottom)); }
 .section { padding: 44px 8px 8px; text-align: center; }
 .section .divider { margin-bottom: 18px; }
 .section__title { font-size: min(2.6rem, 10.5vw); color: var(--gold-text); margin-bottom: 14px; }
@@ -185,6 +185,27 @@ a { color: var(--gold-text); }
 .event__actions { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; margin-top: 6px; }
 .event__actions .btn { flex: 1 1 8.5rem; }
 
+/* The Wedding ("style": "plain" in content.json): secondary to the Betrothal card, so it is
+   plain text on the paper, smaller, with a quiet underlined calendar link instead of a button */
+.section--plain { padding-top: 36px; }
+.section--plain .divider { width: min(56%, 230px); margin-bottom: 10px; }
+.section--plain .section__title { font-size: min(2.1rem, 8.5vw); margin-bottom: 6px; }
+.event--plain { padding: 0 8px; border: 0; background: none; box-shadow: none; }
+.event--plain .event__when { font-size: .8125rem; margin-bottom: 0; }
+.event--plain .part { padding: 10px 0 8px; }
+.event--plain .part + .part { border-top: 0; }
+.event--plain .event__icon { width: 26px; margin-bottom: 0; }
+.event--plain .event__name { font-size: 1.55rem; }
+.event--plain .part__time { font-size: .8125rem; margin: 0 0 2px; }
+.event--plain .event__venue { font-size: 1rem; line-height: 1.3; }
+.event--plain .part__link { font-size: .75rem; margin-top: -4px; }
+.event--plain .event__actions { margin-top: 2px; }
+.event--plain .event__actions .btn {
+  flex: 0 0 auto; background: none; border-color: transparent; color: var(--gold-text);
+  font-size: .75rem; text-decoration: underline; text-underline-offset: 4px;
+}
+.event--plain .event__actions .btn:hover { background: rgba(122, 90, 43, .08); color: var(--gold-deep); }
+
 .btn {
   display: inline-flex; align-items: center; justify-content: center;
   min-height: 48px; padding: 10px 14px;
@@ -202,6 +223,14 @@ a { color: var(--gold-text); }
 
 .names { display: grid; gap: 16px; }
 .names li { font-size: 1.25rem; }
+
+/* closing note, signed by the couple */
+.closing { padding-top: 32px; }
+.closing .divider { width: min(56%, 230px); margin-bottom: 14px; }
+.closing__line { font-style: italic; font-size: 1.1875rem; line-height: 1.4; max-width: 21em; margin: 0 auto 6px; text-wrap: balance; }
+.closing__sign { display: flex; flex-direction: column; align-items: center; margin-top: 18px; }
+.closing__signoff { font-style: italic; color: var(--gold-text); }
+.closing__names { font-size: min(2.4rem, 10vw); color: var(--gold-deep); line-height: 1.2; }
 
 /* ---- emblem (top of the letter) ---- */
 .emblem { position: relative; width: min(200px, 50vw); aspect-ratio: 1; flex: none; margin-bottom: 14px; }

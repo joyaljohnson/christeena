@@ -54,7 +54,7 @@
       "id": "betrothal-reception",
       "name": "Reception",
       "icon": "heart",
-      "start": "2027-01-02T19:00",
+      "start": "2027-01-02T18:30",
       "durationHours": 3,
       "venue": "Parish Hall, St. Antony's Church",
       "address": "Ayroor, Ernakulam",
@@ -93,12 +93,12 @@
 
     { "type": "events", "id": "betrothal", "title": "The Betrothal", "calendarTitle": "Betrothal", "events": ["betrothal", "betrothal-reception"] },
 
-    { "type": "events", "id": "wedding", "title": "The Wedding", "calendarTitle": "Wedding", "events": ["holy-matrimony", "wedding-reception"] },
+    { "type": "events", "id": "wedding", "title": "The Wedding", "calendarTitle": "Wedding", "style": "plain", "events": ["holy-matrimony", "wedding-reception"] },
 
-    { "type": "names", "title": "Sharing the Happiness", "groups": [
-      { "names": ["Deteena"] },
-      { "names": ["Francis Michael", "Gracy Francis", "Stanley", "Sharon"] }
-    ] }
+    { "type": "closing", "lines": [
+      "Just bring your smiles, good\u00a0vibes and happy hearts!",
+      "Let's celebrate together, make beautiful memories and bless us as we begin our forever!"
+    ], "signoff": "With love", "names": "Samuel & Christeena" }
   ],
 
   "emblem": {

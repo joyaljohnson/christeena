@@ -192,6 +192,7 @@
     ".highlight__label", ".highlight__weekday", ".highlight__month", ".highlight__day", ".highlight__year",
     ".highlight__time", ".highlight__venue", ".card__footnote", ".section__title", ".countdown__unit",
     ".event__when", ".event__name", ".part__time", ".event__venue", ".section__text", ".soon", ".names li",
+    ".closing__line", ".closing__signoff", ".closing__names",
   ].map((s) => `.page ${s}`).join(", ");
   const DRAW = ".page .floral, .page .divider, .page .emblem__rings";
   const STROKE = ".page svg.icon, .page svg.heart-cross, .page .emblem__names, .page .scroll-cue svg";

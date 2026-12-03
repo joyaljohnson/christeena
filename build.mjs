@@ -161,8 +161,11 @@ function sectionCard(sec) {
   const d = startDate(evs[0]);
   const oneVenue = new Set(evs.map((e) => e.maps)).size === 1;
   const dir = (e) => `<a class="part__link" href="${esc(e.maps)}" target="_blank" rel="noopener">Get directions<span class="sr-only"> to ${esc(e.venue)} (opens Google Maps)</span></a>`;
+  // "style": "plain" (the Wedding) is lighter and smaller: no card, smaller text and a
+  // quieter calendar link, so the Betrothal card stays the main one
+  const plain = sec.style === "plain";
   return `
-      <div class="event reveal">
+      <div class="event${plain ? " event--plain" : ""} reveal">
         <p class="event__when caps"><time datetime="${esc(d.toISOString().slice(0, 10))}">${esc(longDate(d))}</time></p>
         <ul class="parts" role="list">${evs
           .map(
@@ -214,7 +217,7 @@ const sectionRenderers = {
   },
   events(s, i) {
     return `
-    <section class="section" aria-labelledby="s${i}">
+    <section class="section${s.style === "plain" ? " section--plain" : ""}" aria-labelledby="s${i}">
       ${divider}
       <h2 class="section__title script" id="s${i}">${esc(s.title)}</h2>
       ${sectionCard(s)}
@@ -238,6 +241,15 @@ const sectionRenderers = {
       <h2 class="section__title script" id="s${i}">${esc(s.title)}</h2>
       ${s.text ? `<p class="section__text">${esc(s.text)}</p>` : ""}
       ${action}
+    </section>`;
+  },
+  // The closing note at the end of the page, signed by the couple.
+  closing(s) {
+    return `
+    <section class="section closing">
+      ${divider}
+      ${s.lines.map((l) => `<p class="closing__line">${esc(l)}</p>`).join("")}
+      <p class="closing__sign"><span class="closing__signoff">${esc(s.signoff)}</span><span class="closing__names script">${esc(s.names)}</span></p>
     </section>`;
   },
   names(s, i) {
