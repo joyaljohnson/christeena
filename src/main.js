@@ -10,7 +10,6 @@
   const card = $("#card");
   const main = $("#main");
   const audio = $(".audio");
-  const musicBtn = $(".music");
 
   // ---------------- easing helpers ----------------
   const clamp01 = (t) => (t < 0 ? 0 : t > 1 ? 1 : t);
@@ -31,22 +30,20 @@
   };
 
   // ---------------- music ----------------
-  function setMusicButton(playing) {
-    musicBtn.setAttribute("aria-pressed", String(playing));
-    musicBtn.setAttribute("aria-label", playing ? "Pause music" : "Play music");
-  }
+  // Starts on the seal tap and loops; there is no on-screen button. It pauses while the
+  // invitation is out of sight (another app, locked phone) and picks up again on return.
+  let musicStarted = false;
   function startMusic() {
     if (!audio) return;
+    musicStarted = true;
     const p = audio.play();
-    if (p && p.then) {
-      p.then(() => { musicBtn.hidden = false; setMusicButton(true); }).catch(() => {});
-    }
+    if (p && p.catch) p.catch(() => {});
   }
-  musicBtn.addEventListener("click", () => {
-    if (audio.paused) { audio.play().then(() => setMusicButton(true)).catch(() => {}); }
-    else { audio.pause(); setMusicButton(false); }
+  document.addEventListener("visibilitychange", () => {
+    if (!audio || !musicStarted) return;
+    if (document.hidden) audio.pause();
+    else { const p = audio.play(); if (p && p.catch) p.catch(() => {}); }
   });
-  audio.addEventListener("error", () => { musicBtn.hidden = true; });
 
   // ---------------- envelope intro ----------------
   // The phone screen is the camera: the envelope fills it. Tapping the seal lifts the flap

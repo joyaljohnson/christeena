@@ -315,9 +315,6 @@ ${s.noindex ? `<meta name="robots" content="noindex, nofollow">\n` : ""}<meta na
 </head>
 <body>
 ${envelope()}
-<button class="music" type="button" aria-label="Pause music" aria-pressed="true" hidden>
-  <svg viewBox="0 0 24 24" aria-hidden="true"><path class="music__note" d="M9 18V6l10-2v12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/><circle cx="6.5" cy="18" r="2.5" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="16.5" cy="16" r="2.5" fill="none" stroke="currentColor" stroke-width="1.6"/><path class="music__off" d="M4 4l16 16" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
-</button>
 <audio class="audio" src="${esc(c.music.src)}" loop preload="none"></audio>
 <main class="page" id="main" tabindex="-1">
 ${card()}
