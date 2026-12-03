@@ -95,10 +95,6 @@
 
     { "type": "events", "id": "wedding", "title": "The Wedding", "calendarTitle": "Wedding", "events": ["holy-matrimony", "wedding-reception"] },
 
-    { "type": "text", "id": "dress-code", "title": "Dress code", "text": "Details to follow soon." },
-
-    { "type": "link", "id": "photos", "title": "Our photos", "text": "A few moments from our journey together.", "url": "", "label": "View our photos", "comingSoon": "Photos coming soon" },
-
     { "type": "names", "title": "Sharing the Happiness", "groups": [
       { "names": ["Deteena"] },
       { "names": ["Francis Michael", "Gracy Francis", "Stanley", "Sharon"] }
