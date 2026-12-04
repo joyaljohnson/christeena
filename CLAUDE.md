@@ -1,6 +1,6 @@
 # Christeena & Samuel — digital invitation
 
-One static invitation page, the same for every guest. Live at https://joyaljohnson.github.io/christeena/
+One static invitation page, the same for every guest. Live at https://joyaljohnson.github.io/christeena-samuel/
 
 ## Rules
 - **This project stands alone.** Never look at, reuse or copy anything from other wedding projects (including Akeena's).
